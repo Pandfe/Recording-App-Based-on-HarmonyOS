@@ -10,7 +10,7 @@ import { media } from '@kit.MediaKit'
 // 导入文件IO相关API，用于文件操作
 import { fileIo } from '@kit.CoreFileKit'
 // 导入音频数据模型
-import { InterviewAudioItem } from './utils/AudioDB'
+import { InterviewAudioItem } from '../utils/AudioDB'
 
 import dayjs from 'dayjs'
 
@@ -124,7 +124,7 @@ export struct AudioRecordComp {
         // 使用当前时间作为默认名称
         name: dayjs().format('YYYY年MM月DD日 HH:mm:ss'),
         // 文件路径
-        path: this.filePath,
+        path: this.filePath!,
         // 计算录音时长
         duration: Date.now() - this.startTime,
         // 文件大小

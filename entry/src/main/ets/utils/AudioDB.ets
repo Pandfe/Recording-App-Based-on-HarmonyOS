@@ -12,7 +12,7 @@ import { relationalStore, ValuesBucket } from '@kit.ArkData'
  * 录音项数据模型接口
  * 定义了录音数据的结构，继承自ValuesBucket以便与数据库操作兼容
  */
-interface InterviewAudioItem extends ValuesBucket {
+export interface InterviewAudioItem extends ValuesBucket {
   // 录音ID，主键，自增长，新建时为null
   id: number | null
   // 录音名称
