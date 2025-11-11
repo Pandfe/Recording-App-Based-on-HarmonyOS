@@ -117,5 +117,246 @@ export struct AudioPlayer {
   }
 
   build() {
+    // 使用Stack布局容器，允许子组件堆叠显示
+    Stack() {
+      // 背景层 - 使用渐变色提升视觉效果
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor('#F8F8F9')
+        .linearGradient({
+          angle: 180,
+          colors: [['#F0F7FF', 0.0], ['#F8F8F9', 1.0]]
+        })
+
+      // 内容层 - 包含所有播放器UI元素
+      Column({ space: 36 }) {
+        // 顶部标题栏
+        Row() {
+          Text('正在播放')
+            .fontSize(20)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#333333')
+        }
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
+        .padding({
+          top: 20,
+          bottom: 16
+        })
+
+        // 音频封面和信息区域
+        Column({ space: 28 }) {
+          // 音频封面 - 增加阴影和光晕效果
+          Stack() {
+            // 光晕效果 - 播放时有动画效果
+            Circle()
+              .width(170)
+              .height(170)
+              .fill('rgba(45, 140, 240, 0.1)')
+              .opacity(this.playing ? 0.8 : 0.3)
+              .animation({
+                duration: 1500,
+                curve: Curve.EaseInOut,
+                iterations: -1,
+                playMode: PlayMode.Alternate
+              })
+              .scale({
+                x: this.playing ? 1.1 : 1,
+                y: this.playing ? 1.1 : 1
+              })
+
+            // 封面背景 - 圆形浅蓝色背景
+            Circle()
+              .width(160)
+              .height(160)
+              .fill('#E8F4FF')
+
+            // 封面图标 - 音频图标
+            Image($r('app.media.ic_mine_audio'))
+              .width(80)
+              .height(80)
+              .objectFit(ImageFit.Contain)
+          }
+          .animation({
+            duration: 6000,
+            curve: Curve.Linear,
+            iterations: this.playing ? -1 : 0,
+            playMode: PlayMode.Normal
+          })
+          .rotate({
+            z: 1,
+            angle: this.playing ? 360 : 0
+          })
+
+          // 音频名称 - 改进字体和间距
+          Text(this.item.name)
+            .fontSize(22)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#333333')
+            .textAlign(TextAlign.Center)
+            .maxLines(2)
+            .textOverflow({
+              overflow: TextOverflow.Ellipsis
+            })
+            .margin({
+              top: 8,
+              bottom: 4
+            })
+
+          // 音频时长信息 - 改进显示格式
+          Text(`总时长: ${this.formatTime(this.item.duration)}`)
+            .fontSize(15)
+            .fontColor('#666666')
+            .textAlign(TextAlign.Center)
+            .opacity(0.85)
+        }
+        .alignItems(HorizontalAlign.Center)
+        .margin({
+          top: 12,
+          bottom: 12
+        })
+
+        // 进度条和时间显示区域
+        Column({ space: 10 }) {
+          // 进度条 - 优化进度条样式
+          Slider({
+            // 当前进度值
+            value: this.value,
+            // 最小值
+            min: 0,
+            // 最大值，如果总时长为0则默认为100
+            max: this.total > 0 ? this.total : 100,
+            // 步长
+            step: 1,
+            // 滑块样式
+            style: SliderStyle.OutSet
+          })
+            .width('92%')
+            // 显示提示
+            .showTips(true)
+            // 不显示步长标记
+            .showSteps(false)
+            // 轨道厚度
+            .trackThickness(5)
+            // 已选择部分颜色
+            .selectedColor('#2D8CF0')
+            // 轨道颜色
+            .trackColor('rgba(45, 140, 240, 0.2)')
+            .borderRadius(8)
+            .onChange((value: number) => {
+              // 拖动进度条时跳转到对应位置
+              if (this.avPlayer) {
+                this.avPlayer.seek(value)
+              }
+            })
+
+          // 时间显示 - 改进字体和对比度
+          Row() {
+            // 当前播放时间
+            Text(this.formatTime(this.value))
+              .fontSize(14)
+              .fontColor('#666666')
+              .fontWeight(FontWeight.Regular)
+
+            // 总时长
+            Text(this.formatTime(this.total))
+              .fontSize(14)
+              .fontColor('#666666')
+              .fontWeight(FontWeight.Regular)
+          }
+          .width('92%')
+          .justifyContent(FlexAlign.SpaceBetween)
+          .margin({
+            top: 4
+          })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
+        .margin({
+          top: 8,
+          bottom: 8
+        })
+
+        // 控制按钮区域 - 只保留播放/暂停按钮，优化交互效果
+        Column() {
+          // 播放/暂停按钮
+          Button({
+            type: ButtonType.Circle
+          }) {
+            // 根据播放状态显示不同图标
+            Image(!this.playing ? $r('sys.media.ohos_ic_public_play') : $r('sys.media.ohos_ic_public_pause'))
+              .width(32)
+              .height(32)
+              .fillColor("#FFFFFF")
+          }
+          .width(72)
+          .height(72)
+          .backgroundColor('#2D8CF0')
+          // 按下缩小提供视觉反馈
+          .scale({
+            x: this.isButtonPressed ? 0.92 : 1,
+            y: this.isButtonPressed ? 0.92 : 1
+          })
+          .animation({
+            duration: 100,
+            curve: Curve.EaseOut
+          })
+          .shadow({
+            radius: 16,
+            color: 'rgba(45, 140, 240, 0.3)',
+            offsetX: 0,
+            offsetY: 4
+          })
+
+          .onClick(() => {
+            // 点击按钮切换播放状态
+            if (!this.playing) {
+              // 开始播放
+              this.startPlay()
+            } else {
+              // 停止播放
+              this.stopPlay()
+            }
+          })
+          .onTouch((event) => {
+            // 触摸事件处理，提供按压反馈
+            if (event.type === TouchType.Down) {
+              // 按下时设置为按压状态
+              this.isButtonPressed = true
+            } else if (event.type === TouchType.Up) {
+              // 抬起时恢复正常状态
+              this.isButtonPressed = false
+            }
+          })
+        }
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .margin({
+          top: 16
+        })
+
+
+      }
+      .width('100%')
+      .height('100%')
+      .padding(20)
+      .justifyContent(FlexAlign.SpaceBetween)
+
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('#FFFFFF')
+    .borderRadius(28)
+    .shadow({
+      radius: 20,
+      color: 'rgba(0, 0, 0, 0.1)',
+      offsetX: 0,
+      offsetY: 6
+    })
+    .onDisAppear(() => {
+      // 组件消失时停止播放
+      this.stopPlay()
+    })
   }
 }
