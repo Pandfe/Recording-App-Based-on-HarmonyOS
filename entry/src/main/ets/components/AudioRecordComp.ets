@@ -206,7 +206,7 @@ export struct AudioRecordComp {
 
           // 录音按钮
           Row() {
-            Image($r('sys.media.ohos_ic_public_video'))
+            Image($r('sys.media.ohos_ic_public_voice'))
               .width(26)
               .aspectRatio(1)
               .fillColor("#ffffff")
