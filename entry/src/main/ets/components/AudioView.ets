@@ -75,7 +75,9 @@ export struct AudioView {
               })
             }
             // 添加滑动操作，显示编辑和删除按钮
-            .swipeAction({})
+            .swipeAction({
+              end: this.ListItemSwiperBuilder(item)
+            })
             // 点击列表项时显示播放器
             .onClick(() => {
               // 设置当前选中的音频项
@@ -218,9 +220,102 @@ export struct AudioView {
         bottom: 20
       })
     }
-    .width('80')
+    .width('80%')
     .padding(16)
     .backgroundColor('#FFFFFF')
     .borderRadius(16)
   }
+
+  /**
+   * 定义列表项滑动操作构建器
+   */
+  @Builder
+  ListItemSwiperBuilder(item: InterviewAudioItem) {
+    Row({ space: 12 }) {
+      // 编辑按钮
+      Text('编辑')
+        .actionButton('#30bad8')
+        .scale({
+          x: this.editPressed ? 0.95 : 1,
+          y: this.editPressed ? 0.95 : 1
+        })
+        // 不透明度
+        .opacity(this.editPressed ? 1 : 0.9)
+        .animation({
+          duration: 100,
+          curve: Curve.EaseOut
+        })
+        .shadow({
+          radius: 0,
+          color: 'rgba(48,186,216,0.3)',
+          offsetX: 0,
+          offsetY: 2
+        })
+        .onClick(() => {
+          // 设置当前选中的音频项
+          this.currentItem = item;
+          // 打开编辑对话框
+          this.dialog.open();
+        })
+        .onTouch((event) => {
+          if (event.type === TouchType.Down) {
+            this.editPressed = true;
+          } else if (event.type === TouchType.Up) {
+            this.editPressed = false;
+          }
+        });
+
+      // 删除按钮
+      Text('删除')
+        .actionButton('#ff0033')
+        .scale({
+          x: this.deletePressed ? 0.95 : 1,
+          y: this.deletePressed ? 0.95 : 1
+        })
+        .opacity(this.deletePressed ? 1 : 0.9)
+        .animation({
+          duration: 100,
+          curve: Curve.EaseOut
+        })
+        .shadow({
+          radius: 0,
+          color: 'rgba(255,0,51,0.3)',
+          offsetX: 0,
+          offsetY: 2
+        })
+        .onClick(() => {
+          // 设置当前选中的音频项
+          this.currentItem = item;
+          // 打开删除确认对话框
+          this.deleteConfirmDialog.open();
+        })
+        .onTouch((event) => {
+          if (event.type === TouchType.Down) {
+            this.deletePressed = true;
+          } else if (event.type === TouchType.Up) {
+            this.deletePressed = false;
+          }
+        });
+    }
+    .height('100%')
+    .padding({ right: 8 })
+    .justifyContent(FlexAlign.Center);
+  }
+}
+
+/**
+ * 拓展text组件，添加actionbutton样式
+ * 用于创建统一风格的操作按钮
+ */
+@Extend(Text)
+function actionButton(color: ResourceColor) {
+  .width(70)
+  .height(70)
+  .backgroundColor(color)
+  .textAlign(TextAlign.Center)
+  .fontColor('#ffffff')
+  .fontSize(16)
+  .fontWeight(FontWeight.Medium)
+  .borderRadius(12)
+  .opacity(0.9);
 }

@@ -57,7 +57,7 @@ struct Index {
 
     // 用户拒绝授权，显示提示对话框
     const date = await promptAction.showDialog(this.confirmConfig)
-    if (date.index == 0) {
+    if (date.index === 0) {
       // 用户选择"离开"，返回上一页面（实际效果是退出应用）
       router.back()
       return

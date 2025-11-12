@@ -2,15 +2,21 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "录音宝应用主模块"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "录音宝应用主入口"
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "录音宝"
+    },
+    {
+      "name": "Microphone_permission_reason",
+      "value": "需要麦克风权限来进行录音功能"
     }
+
+
   ]
 }

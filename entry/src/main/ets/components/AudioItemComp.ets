@@ -117,31 +117,31 @@ export struct AudioItemComp {
       curve: Curve.EaseOut
     })
     // 长按手势 - 用于识别长按操作
-    .gesture(
-      LongPressGesture({
-        repeat: true
-      })
-        .onAction(() => {
-          // 长按时设置为按压状态
-          this.isPressed = true
-        })
-        .onActionEnd(() => {
-          // 长按结束时恢复正常状态
-          this.isPressed = false
-        })
-    )
+    // .gesture(
+    //   LongPressGesture({
+    //     repeat: true
+    //   })
+    //     .onAction(() => {
+    //       // 长按时设置为按压状态
+    //       this.isPressed = true
+    //     })
+    //     .onActionEnd(() => {
+    //       // 长按结束时恢复正常状态
+    //       this.isPressed = false
+    //     })
+    // )
 
     // 平移手势 - 用于识别滑动操作
-    .gesture(
-      PanGesture()
-        .onActionStart(() => {
-          // 滑动开始时设置为按压状态
-          this.isPressed = true
-        })
-        .onActionEnd(() => {
-          // 滑动结束时恢复正常状态
-          this.isPressed = false
-        })
-    )
+    // .gesture(
+    //   PanGesture()
+    //     .onActionStart(() => {
+    //       // 滑动开始时设置为按压状态
+    //       this.isPressed = true
+    //     })
+    //     .onActionEnd(() => {
+    //       // 滑动结束时恢复正常状态
+    //       this.isPressed = false
+    //     })
+    // )
   }
 }
